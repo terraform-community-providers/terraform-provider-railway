@@ -510,7 +510,7 @@ type ServiceInstanceUpdateInput struct {
 	AutoInstrumentationEnabled *bool                     `json:"autoInstrumentationEnabled,omitempty"`
 	BuildCommand               *string                   `json:"buildCommand"`
 	Builder                    Builder                   `json:"builder,omitempty"`
-	CronSchedule               *string                   `json:"cronSchedule"`
+	CronSchedule               *string                   `json:"cronSchedule,omitempty"`
 	DockerfilePath             *string                   `json:"dockerfilePath"`
 	DrainingSeconds            *int                      `json:"drainingSeconds,omitempty"`
 	HealthcheckPath            *string                   `json:"healthcheckPath"`
