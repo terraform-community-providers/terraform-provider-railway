@@ -675,6 +675,8 @@ func (r *ServiceResource) Update(ctx context.Context, req resource.UpdateRequest
 		instanceInput = buildServiceInstanceInput(data, regionsData)
 	}
 
+	clearRemovedConfigPath(data, state, &instanceInput)
+
 	_, err := updateServiceInstance(ctx, *r.client, data.Id.ValueString(), instanceInput)
 
 	if err != nil {
@@ -946,6 +948,15 @@ func buildServiceInstanceInput(data *ServiceResourceModel, regionsData *[]Servic
 	}
 
 	return instanceInput
+}
+
+// clearRemovedConfigPath sends an empty config file when config_path was removed.
+// A nil config file is omitted from the request, which leaves Railway reading the file.
+func clearRemovedConfigPath(data *ServiceResourceModel, state *ServiceResourceModel, instanceInput *ServiceInstanceUpdateInput) {
+	if data.ConfigPath.IsNull() && !state.ConfigPath.IsNull() {
+		empty := ""
+		instanceInput.RailwayConfigFile = &empty
+	}
 }
 
 func getAndBuildServiceInstance(ctx context.Context, client graphql.Client, projectId string, serviceId string, data *ServiceResourceModel) error {
