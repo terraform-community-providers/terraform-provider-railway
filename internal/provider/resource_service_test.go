@@ -1186,6 +1186,34 @@ func TestAccServiceResourceNonDefaultVolume(t *testing.T) {
 	})
 }
 
+func TestAccServiceResourceConfigPathRemoved(t *testing.T) {
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { testAccPreCheck(t) },
+		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
+		Steps: []resource.TestStep{
+			{
+				Config: testAccServiceResourceConfigConfigPath("todo-app"),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr("railway_service.test", "config_path", "railway.json"),
+				),
+			},
+			// Removing config_path must clear it on Railway; otherwise the refresh
+			// after apply reads it back and the plan is not empty.
+			{
+				Config: testAccServiceResourceConfigDefault("todo-app"),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckNoResourceAttr("railway_service.test", "config_path"),
+				),
+			},
+			{
+				ResourceName:      "railway_service.test",
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+		},
+	})
+}
+
 func TestAccServiceResourceCronScheduleMultipleReplicas(t *testing.T) {
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { testAccPreCheck(t) },
@@ -1395,6 +1423,16 @@ resource "railway_service" "test" {
       region = "us-east4-eqdc4a"
     }
   ]
+}
+`, name)
+}
+
+func testAccServiceResourceConfigConfigPath(name string) string {
+	return fmt.Sprintf(`
+resource "railway_service" "test" {
+  name = "%s"
+  project_id = "0bb01547-570d-4109-a5e8-138691f6a2d1"
+  config_path = "railway.json"
 }
 `, name)
 }
